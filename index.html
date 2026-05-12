@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteManager Pro — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14;--surface:#14171f;--surface2:#1c2030;--border:#252a38;
+  --accent:#f0c040;--accent2:#3d8bff;--danger:#ff4d4d;--success:#3ddc84;
+  --text:#e8eaf0;--muted:#6b7280;--sw:220px;--r:10px;
+  --font:'Syne',sans-serif;--mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;overflow:hidden}
+input,textarea,select,button{font-family:var(--font)}
+
+.sidebar{width:var(--sw);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;transition:transform .3s}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.sb-logo span:first-child{font-size:24px;color:var(--accent)}
+.sb-logo span:last-child{font-size:18px;font-weight:800;letter-spacing:1px}
+.sb-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--r);color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;user-select:none}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent);color:#0d0f14}
+.nav-item .ni{font-size:15px;width:18px;text-align:center}
+.sb-foot{padding:16px 20px;border-top:1px solid var(--border)}
+.ab{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--success);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh;overflow-y:auto}
+.topbar{display:flex;align-items:center;gap:16px;padding:0 28px;height:64px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.menu-btn{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;display:none;padding:2px 8px}
+.tb-title{font-size:18px;font-weight:800;flex:1}
+.sw-wrap{position:relative}
+.sw-wrap input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px 8px 32px;border-radius:8px;font-size:13px;width:200px;outline:none;transition:border .2s}
+.sw-wrap input:focus{border-color:var(--accent)}
+.sw-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:15px}
+
+.content{padding:28px;flex:1}
+.page{display:none;animation:fi .3s ease}
+.page.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.sh{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;transition:transform .2s,border-color .2s}
+.sc:hover{transform:translateY(-2px);border-color:var(--accent)}
+.sc.hl{border-color:var(--accent)}
+.sl{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.sv{font-size:36px;font-weight:800;color:var(--accent);line-height:1}
+.sv.sm{font-size:16px;color:var(--text);padding-top:6px}
+.ss{font-size:12px;color:var(--muted);margin-top:6px}
+
+.tw{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{padding:13px 16px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:left}
+td{padding:12px 16px;font-size:13px;border-top:1px solid var(--border);vertical-align:middle}
+tbody tr:hover{background:var(--surface2)}
+.er{text-align:center;color:var(--muted);padding:32px!important}
+.idb{font-family:var(--mono);font-size:12px;background:var(--surface2);border:1px solid var(--border);padding:3px 8px;border-radius:5px;color:var(--accent)}
+.tc{display:inline-block;background:rgba(61,139,255,.12);color:var(--accent2);font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px}
+
+.bsm{border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font)}
+.bv{background:rgba(240,192,64,.12);color:var(--accent)}.bv:hover{background:var(--accent);color:#0d0f14}
+.bd{background:rgba(255,77,77,.1);color:var(--danger);margin-left:6px}.bd:hover{background:var(--danger);color:#fff}
+.bp{background:var(--accent);color:#0d0f14;border:none;padding:12px 28px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer;transition:all .2s;font-family:var(--font)}
+.bp:hover{background:#ffd060}.bp:disabled{opacity:.5;cursor:not-allowed}
+.bs{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:12px 22px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;transition:all .2s;font-family:var(--font)}
+.bs:hover{border-color:var(--accent);color:var(--accent)}
+.bdan{background:var(--danger);color:#fff;border:none;padding:12px 22px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;font-family:var(--font)}
+
+.fc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px;max-width:780px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fg{margin-bottom:20px}
+.fg label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:.5px}
+.req{color:var(--accent)}
+.fg input,.fg textarea,.fg select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:8px;font-size:14px;outline:none;transition:border .2s;font-family:var(--font)}
+.fg input:focus,.fg textarea:focus{border-color:var(--accent)}
+.fg textarea{height:90px;resize:vertical}
+.ferr{font-size:12px;color:var(--danger);display:block;margin-top:4px;min-height:16px}
+.pw{position:relative}.pw input{padding-right:44px}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;color:var(--muted)}
+.dz{border:2px dashed var(--border);border-radius:8px;padding:26px;text-align:center;cursor:pointer;color:var(--muted);font-size:14px;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:8px}
+.dz:hover,.dz.over{border-color:var(--accent);color:var(--accent);background:rgba(240,192,64,.04)}
+.fa{display:flex;justify-content:flex-end;gap:12px;margin-top:8px}
+
+.toast{margin-top:16px;padding:12px 16px;border-radius:8px;font-size:14px;font-weight:600;display:none}
+.toast.ok{display:block;background:rgba(61,220,132,.12);color:var(--success);border:1px solid rgba(61,220,132,.25)}
+.toast.err{display:block;background:rgba(255,77,77,.1);color:var(--danger);border:1px solid rgba(255,77,77,.2)}
+
+.ptr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px}
+.ptr .sh{margin-bottom:0}
+.flr{display:flex;gap:10px}
+.flr input,.flr select{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;outline:none;font-family:var(--font);cursor:pointer}
+.flr input:focus{border-color:var(--accent)}
+.flr input{width:200px}
+
+.pag{display:flex;gap:8px;justify-content:center;margin-top:20px}
+.pgb{background:var(--surface);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:7px;font-size:13px;cursor:pointer;transition:all .2s;font-family:var(--font)}
+.pgb:hover,.pgb.active{background:var(--accent);color:#0d0f14;border-color:var(--accent);font-weight:700}
+
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 18px;transition:transform .2s,border-color .2s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--accent2)}
+.tav{width:48px;height:48px;border-radius:50%;background:var(--accent);color:#0d0f14;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.tn{font-size:15px;font-weight:700;margin-bottom:4px}
+.tct{font-size:12px;color:var(--muted)}
+.es{color:var(--muted);font-size:14px;text-align:center;padding:40px 0;grid-column:1/-1}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center}
+.ov.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;width:520px;max-width:94vw;max-height:86vh;overflow-y:auto;position:relative;animation:fi .25s ease}
+.modal.sm{width:360px}
+.mx{position:absolute;top:14px;right:14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;transition:all .2s}
+.mx:hover{color:var(--text)}
+.dr{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start}
+.dk{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;width:110px;flex-shrink:0;padding-top:3px}
+.dv{font-size:14px;word-break:break-all}
+.svgp{margin-top:14px;border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--surface2);overflow:auto;max-height:220px}
+.svgp svg{max-width:100%;height:auto}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.fr{grid-template-columns:1fr}}
+@media(max-width:680px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}.menu-btn{display:block}
+  .topbar{padding:0 14px}.content{padding:16px}
+  .sw-wrap input{width:130px}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo"><span>⬡</span><span>SiteMgr</span></div>
+  <nav class="sb-nav">
+    <div class="nav-item active" data-page="dashboard"><span class="ni">▦</span><span>Dashboard</span></div>
+    <div class="nav-item" data-page="create"><span class="ni">＋</span><span>Create Site</span></div>
+    <div class="nav-item" data-page="sites"><span class="ni">◫</span><span>All Sites</span></div>
+    <div class="nav-item" data-page="technicians"><span class="ni">◎</span><span>Technicians</span></div>
+  </nav>
+  <div class="sb-foot"><div class="ab"><span class="dot"></span><span>Admin</span></div></div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <div class="tb-title" id="ptitle">Dashboard</div>
+    <div class="sw-wrap"><span class="sw-icon">⌕</span><input type="text" placeholder="Search sites..." id="gsearch"></div>
+  </header>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="sh">Overview</div>
+      <div class="stats">
+        <div class="sc hl"><div class="sl">Total Sites</div><div class="sv" id="st">0</div><div class="ss">registered</div></div>
+        <div class="sc"><div class="sl">Technicians</div><div class="sv" id="stc">0</div><div class="ss">unique</div></div>
+        <div class="sc"><div class="sl">Latest Site</div><div class="sv sm" id="sla">—</div><div class="ss">most recent</div></div>
+        <div class="sc"><div class="sl">With SVG</div><div class="sv" id="ssvg">0</div><div class="ss">uploaded</div></div>
+      </div>
+      <div class="sh" style="margin-top:32px">Recent Sites</div>
+      <div class="tw"><table><thead><tr><th>Site ID</th><th>Name</th><th>Technician</th><th>Created</th><th>Action</th></tr></thead><tbody id="dtb"><tr><td colspan="5" class="er">Loading...</td></tr></tbody></table></div>
+    </div>
+
+    <!-- CREATE -->
+    <div class="page" id="page-create">
+      <div class="sh">Create New Site</div>
+      <div class="fc">
+        <div class="fr">
+          <div class="fg"><label>Site Name <span class="req">*</span></label><input type="text" id="fsn" placeholder="e.g. Warehouse Block A"><span class="ferr" id="esn"></span></div>
+          <div class="fg"><label>Site ID <span class="req">*</span></label><input type="text" id="fsi" placeholder="e.g. SITE_001"><span class="ferr" id="esi"></span></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Technician Name <span class="req">*</span></label><input type="text" id="ftn" placeholder="e.g. Rahul Sharma"><span class="ferr" id="etn"></span></div>
+          <div class="fg"><label>Password <span class="req">*</span></label><div class="pw"><input type="password" id="fpw" placeholder="Min 6 characters"><button class="eye" id="eyeBtn">👁</button></div><span class="ferr" id="epw"></span></div>
+        </div>
+        <div class="fg">
+          <label>SVG Map (optional)</label>
+          <div class="dz" id="dz"><span style="font-size:26px">⬆</span><span id="dlbl">Click or drag & drop SVG file here</span><input type="file" id="fsvg" accept=".svg" style="display:none"></div>
+        </div>
+        <div class="fg"><label>Notes (optional)</label><textarea id="fnotes" placeholder="Any additional info..."></textarea></div>
+        <div class="fa"><button class="bs" id="resetBtn">Reset</button><button class="bp" id="createBtn">Create Site</button></div>
+        <div class="toast" id="ctost"></div>
+      </div>
+    </div>
+
+    <!-- ALL SITES -->
+    <div class="page" id="page-sites">
+      <div class="ptr">
+        <div class="sh">All Sites</div>
+        <div class="flr"><input type="text" id="ssrch" placeholder="Search by name / ID..."><select id="srt"><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="name">Name A–Z</option></select></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Site ID</th><th>Name</th><th>Technician</th><th>Notes</th><th>Created</th><th>Actions</th></tr></thead><tbody id="atb"><tr><td colspan="6" class="er">Loading...</td></tr></tbody></table></div>
+      <div class="pag" id="pag"></div>
+    </div>
+
+    <!-- TECHNICIANS -->
+    <div class="page" id="page-technicians">
+      <div class="sh">Technicians</div>
+      <div class="tg" id="tgrid"><div class="es">Loading...</div></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- VIEW MODAL -->
+<div class="ov" id="vov"><div class="modal"><button class="mx" id="cview">✕</button><div id="vcont"></div></div></div>
+
+<!-- DELETE MODAL -->
+<div class="ov" id="dov">
+  <div class="modal sm">
+    <div style="padding-top:8px">
+      <h3 style="margin-bottom:10px">Delete Site?</h3>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:22px">Yeh action undo nahi hogi.</p>
+      <div style="display:flex;gap:12px"><button class="bs" id="cdel" style="flex:1">Cancel</button><button class="bdan" id="okdel" style="flex:1">Delete</button></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, setDoc, getDocs, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const fbApp = initializeApp({
+  apiKey: "YOUR_API_KEY",
+  authDomain: "sitemanagerapp-74f70.firebaseapp.com",
+  projectId: "sitemanagerapp-74f70",
+  messagingSenderId: "334370057046",
+  appId: "1:334370057046:web:248e02ef78e86a590b04f7"
+});
+const db = getFirestore(fbApp);
+
+let sites=[], fil=[], pg=1, PG=8, delId=null;
+
+// LOAD
+async function load() {
+  try {
+    const snap = await getDocs(collection(db,"sites"));
+    sites = snap.docs.map(d=>({id:d.id,...d.data()}));
+    sites.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  } catch(e){ console.error(e); sites=[]; }
+  fil=[...sites]; rDash(); rSites(); rTechs();
+}
+
+// NAV
+document.querySelectorAll('.nav-item').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+el.dataset.page).classList.add('active');
+    document.getElementById('ptitle').textContent = {dashboard:'Dashboard',create:'Create Site',sites:'All Sites',technicians:'Technicians'}[el.dataset.page];
+    if(window.innerWidth<=680) document.getElementById('sidebar').classList.remove('open');
+  });
+});
+document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+
+// DASHBOARD
+function rDash(){
+  document.getElementById('st').textContent=sites.length;
+  document.getElementById('stc').textContent=new Set(sites.map(s=>s.technicianName).filter(Boolean)).size;
+  document.getElementById('sla').textContent=sites[0]?.siteName||'—';
+  document.getElementById('ssvg').textContent=sites.filter(s=>s.svgData).length;
+  const tb=document.getElementById('dtb'), rec=sites.slice(0,5);
+  if(!rec.length){tb.innerHTML='<tr><td colspan="5" class="er">No sites yet</td></tr>';return;}
+  tb.innerHTML=rec.map(s=>`<tr><td><span class="idb">${s.id}</span></td><td>${s.siteName||'—'}</td><td><span class="tc">${s.technicianName||'—'}</span></td><td style="font-size:12px;color:var(--muted)">${fd(s.createdAt)}</td><td><button class="bsm bv vb" data-id="${s.id}">View</button></td></tr>`).join('');
+  bindV(); bindD();
+}
+
+// ALL SITES
+function rSites(){
+  const st=(pg-1)*PG, it=fil.slice(st,st+PG);
+  const tb=document.getElementById('atb');
+  if(!fil.length){tb.innerHTML='<tr><td colspan="6" class="er">No sites found</td></tr>';document.getElementById('pag').innerHTML='';return;}
+  tb.innerHTML=it.map(s=>`<tr><td><span class="idb">${s.id}</span></td><td>${s.siteName||'—'}</td><td><span class="tc">${s.technicianName||'—'}</span></td><td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)">${s.notes||'—'}</td><td style="font-size:12px;color:var(--muted)">${fd(s.createdAt)}</td><td><button class="bsm bv vb" data-id="${s.id}">View</button><button class="bsm bd db" data-id="${s.id}">Delete</button></td></tr>`).join('');
+  bindV(); bindD();
+  const tot=Math.ceil(fil.length/PG), pag=document.getElementById('pag');
+  if(tot<=1){pag.innerHTML='';return;}
+  pag.innerHTML=Array.from({length:tot},(_,i)=>`<button class="pgb ${i+1===pg?'active':''}" data-p="${i+1}">${i+1}</button>`).join('');
+  pag.querySelectorAll('.pgb').forEach(b=>b.addEventListener('click',()=>{pg=+b.dataset.p;rSites();}));
+}
+function applyFil(){
+  const q=document.getElementById('ssrch').value.toLowerCase(), s=document.getElementById('srt').value;
+  fil=sites.filter(x=>(x.siteName||'').toLowerCase().includes(q)||(x.id||'').toLowerCase().includes(q)||(x.technicianName||'').toLowerCase().includes(q));
+  if(s==='oldest')fil.sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0));
+  else if(s==='name')fil.sort((a,b)=>(a.siteName||'').localeCompare(b.siteName||''));
+  else fil.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  pg=1;rSites();
+}
+document.getElementById('ssrch').addEventListener('input',applyFil);
+document.getElementById('srt').addEventListener('change',applyFil);
+document.getElementById('gsearch').addEventListener('input',function(){
+  if(!this.value)return;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector('[data-page="sites"]').classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-sites').classList.add('active');
+  document.getElementById('ptitle').textContent='All Sites';
+  document.getElementById('ssrch').value=this.value;applyFil();
+});
+
+// TECHS
+function rTechs(){
+  const map={};sites.forEach(s=>{if(s.technicianName)map[s.technicianName]=(map[s.technicianName]||0)+1;});
+  const g=document.getElementById('tgrid'),ns=Object.keys(map);
+  if(!ns.length){g.innerHTML='<div class="es">No technicians found</div>';return;}
+  g.innerHTML=ns.map(n=>`<div class="tcard"><div class="tav">${n[0].toUpperCase()}</div><div class="tn">${n}</div><div class="tct">${map[n]} site${map[n]>1?'s':''} assigned</div></div>`).join('');
+}
+
+// VIEW
+function bindV(){
+  document.querySelectorAll('.vb').forEach(b=>b.addEventListener('click',()=>{
+    const s=sites.find(x=>x.id===b.dataset.id);if(!s)return;
+    document.getElementById('vcont').innerHTML=`<h2 style="margin-bottom:18px">${s.siteName||'Unnamed'}</h2><div class="dr"><span class="dk">Site ID</span><span class="dv"><span class="idb">${s.id}</span></span></div><div class="dr"><span class="dk">Technician</span><span class="dv"><span class="tc">${s.technicianName||'—'}</span></span></div><div class="dr"><span class="dk">Password</span><span class="dv" style="font-family:var(--mono);font-size:13px">${s.password||'—'}</span></div><div class="dr"><span class="dk">Created</span><span class="dv">${fd(s.createdAt)}</span></div><div class="dr"><span class="dk">Notes</span><span class="dv">${s.notes||'—'}</span></div>${s.svgData?`<div style="margin-top:10px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px">SVG Preview</div><div class="svgp">${s.svgData}</div>`:''}`;
+    document.getElementById('vov').classList.add('open');
+  }));
+}
+document.getElementById('cview').addEventListener('click',()=>document.getElementById('vov').classList.remove('open'));
+document.getElementById('vov').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+
+// DELETE
+function bindD(){
+  document.querySelectorAll('.db').forEach(b=>b.addEventListener('click',()=>{delId=b.dataset.id;document.getElementById('dov').classList.add('open');}));
+}
+document.getElementById('cdel').addEventListener('click',()=>{delId=null;document.getElementById('dov').classList.remove('open');});
+document.getElementById('dov').addEventListener('click',function(e){if(e.target===this){delId=null;this.classList.remove('open');}});
+document.getElementById('okdel').addEventListener('click',async()=>{
+  if(!delId)return;
+  try{await deleteDoc(doc(db,"sites",delId));sites=sites.filter(s=>s.id!==delId);fil=fil.filter(s=>s.id!==delId);delId=null;document.getElementById('dov').classList.remove('open');rDash();rSites();rTechs();}
+  catch(e){alert("Delete failed: "+e.message);}
+});
+
+// SVG DROP
+const dz=document.getElementById('dz'),fi=document.getElementById('fsvg');
+dz.addEventListener('click',()=>fi.click());
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.name.endsWith('.svg')){const dt=new DataTransfer();dt.items.add(f);fi.files=dt.files;setDL(f.name);}});
+fi.addEventListener('change',()=>{if(fi.files[0])setDL(fi.files[0].name);});
+function setDL(n){document.getElementById('dlbl').textContent='✔ '+n;dz.style.borderColor='var(--success)';}
+
+document.getElementById('eyeBtn').addEventListener('click',()=>{const i=document.getElementById('fpw');i.type=i.type==='password'?'text':'password';});
+
+// RESET
+document.getElementById('resetBtn').addEventListener('click',reset);
+function reset(){
+  ['fsn','fsi','ftn','fpw','fnotes'].forEach(id=>document.getElementById(id).value='');
+  fi.value='';document.getElementById('dlbl').textContent='Click or drag & drop SVG file here';dz.style.borderColor='';
+  ['esn','esi','etn','epw'].forEach(id=>document.getElementById(id).textContent='');
+  const t=document.getElementById('ctost');t.className='toast';t.textContent='';
+}
+
+// CREATE
+document.getElementById('createBtn').addEventListener('click',async()=>{
+  const sn=document.getElementById('fsn').value.trim();
+  const si=document.getElementById('fsi').value.trim();
+  const tn=document.getElementById('ftn').value.trim();
+  const pw=document.getElementById('fpw').value.trim();
+  const nt=document.getElementById('fnotes').value.trim();
+  const fl=fi.files[0];
+  ['esn','esi','etn','epw'].forEach(id=>document.getElementById(id).textContent='');
+  let ok=true;
+  if(!sn){document.getElementById('esn').textContent='Site name required';ok=false;}
+  if(!si){document.getElementById('esi').textContent='Site ID required';ok=false;}
+  if(!tn){document.getElementById('etn').textContent='Technician name required';ok=false;}
+  if(!pw||pw.length<6){document.getElementById('epw').textContent='Min 6 characters';ok=false;}
+  if(!ok)return;
+  if(sites.find(s=>s.id===si)){document.getElementById('esi').textContent='Site ID already exists';return;}
+  const btn=document.getElementById('createBtn');btn.disabled=true;btn.textContent='Creating...';
+  try{
+    let svg='';if(fl)svg=await fl.text();
+    const d={siteName:sn,technicianName:tn,password:pw,svgData:svg,notes:nt,createdAt:new Date()};
+    await setDoc(doc(db,"sites",si),d);
+    sites.unshift({id:si,...d});fil=[...sites];
+    rDash();rSites();rTechs();
+    const t=document.getElementById('ctost');t.className='toast ok';t.textContent='✅ Site created successfully!';
+    reset();
+  }catch(e){const t=document.getElementById('ctost');t.className='toast err';t.textContent='❌ Error: '+e.message;}
+  finally{btn.disabled=false;btn.textContent='Create Site';}
+});
+
+function fd(ts){if(!ts)return'—';const d=ts.seconds?new Date(ts.seconds*1000):new Date(ts);return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+
+load();
+</script>
+</body>
+</html>
